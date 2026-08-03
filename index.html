@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>اختبار: الفضاء والكواكب</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Tahoma', 'Segoe UI', sans-serif;
+    background: #0b1220;
+    color: #eef2ff;
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 28px; }
+  header .eyebrow {
+    color: #f4c775;
+    letter-spacing: 1px;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  h1 { font-size: 26px; margin: 0 0 6px; font-weight: 700; }
+  header p { color: #9aa5c0; margin: 0; font-size: 14px; }
+
+  .card {
+    background: #131c30;
+    border: 1px solid #26314d;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+
+  label { display: block; margin-bottom: 8px; font-size: 14px; color: #cbd3ea; }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #2e3a5c;
+    background: #0e1626;
+    color: #eef2ff;
+    font-size: 15px;
+  }
+  input[type="text"]:focus { outline: none; border-color: #f4c775; }
+
+  button {
+    background: #f4c775;
+    color: #241a05;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+  }
+  button:hover { background: #f8d68f; }
+  button.secondary {
+    background: transparent;
+    color: #cbd3ea;
+    border: 1px solid #2e3a5c;
+    font-weight: 400;
+  }
+  button.secondary:hover { background: #1a2439; }
+
+  .q-num {
+    color: #f4c775;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+  .q-text { font-size: 16px; margin: 0 0 14px; font-weight: 700; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid #2e3a5c;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: background .15s, border-color .15s;
+  }
+  .opt:hover { background: #1a2439; }
+  .opt.selected { border-color: #f4c775; background: #241d0e; }
+  .opt input { accent-color: #f4c775; }
+
+  .result-score {
+    font-size: 40px;
+    font-weight: 700;
+    color: #f4c775;
+    text-align: center;
+    margin: 6px 0;
+  }
+  .result-sub { text-align: center; color: #9aa5c0; font-size: 14px; margin-bottom: 18px; }
+
+  .answer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #202a44;
+    font-size: 14px;
+  }
+  .answer-row:last-child { border-bottom: none; }
+  .tag { font-size: 12px; padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+  .tag.ok { background: #163a26; color: #7fe0a3; }
+  .tag.no { background: #3a1616; color: #f08a8a; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid #202a44; }
+  th { color: #9aa5c0; font-weight: 400; font-size: 13px; }
+  td.score { color: #f4c775; font-weight: 700; }
+
+  .hidden { display: none; }
+  .center { text-align: center; }
+  .small-link { color: #9aa5c0; font-size: 13px; text-decoration: underline; cursor: pointer; background: none; border: none; width: auto; padding: 0; margin-top: 14px; }
+  .pin-row { display: flex; gap: 8px; }
+  .pin-row input { flex: 1; }
+  .pin-row button { width: auto; }
+  .error-msg { color: #f08a8a; font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">اختبار قصير</div>
+    <h1>الفضاء والكواكب</h1>
+    <p>خمسة أسئلة، اختيار من متعدد</p>
+  </header>
+
+  <div id="nameScreen" class="card">
+    <label for="studentName">اكتب اسمك للبدء</label>
+    <input type="text" id="studentName" placeholder="مثال: أحمد محمد">
+    <div class="error-msg hidden" id="nameError">الرجاء إدخال الاسم قبل البدء</div>
+    <br>
+    <button onclick="startQuiz()">ابدأ الاختبار</button>
+    <div class="center">
+      <button class="small-link" onclick="showResultsGate()">عرض نتائج الطلاب (للمعلم)</button>
+    </div>
+  </div>
+
+  <div id="quizScreen" class="hidden"></div>
+
+  <div id="scoreScreen" class="hidden">
+    <div class="card">
+      <div class="result-score" id="scoreValue"></div>
+      <div class="result-sub" id="scoreSub"></div>
+      <div id="answerBreakdown"></div>
+    </div>
+    <button class="secondary" onclick="location.reload()">إغلاق</button>
+  </div>
+
+  <div id="resultsGate" class="hidden card">
+    <label for="pinInput">أدخل رمز المعلم لعرض النتائج</label>
+    <div class="pin-row">
+      <input type="text" id="pinInput" placeholder="الرمز">
+      <button onclick="checkPin()">دخول</button>
+    </div>
+    <div class="error-msg hidden" id="pinError">رمز غير صحيح</div>
+    <div class="center">
+      <button class="small-link" onclick="backToName()">رجوع</button>
+    </div>
+  </div>
+
+  <div id="resultsScreen" class="hidden card">
+    <h2 style="margin-top:0; font-size:18px;">نتائج الطلاب</h2>
+    <div id="resultsTableWrap"></div>
+    <div class="center">
+      <button class="small-link" onclick="backToName()">رجوع</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TEACHER_PIN = "2026";
+const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbw_XwQ0m02Plo83kKsynPSXCedzJJQl6mAWvadB8NXZvSxX3bGEy5IbNyHEacJLUvUU/exec";
+
+const questions = [
+  {
+    q: "ما هو أقرب كوكب إلى الشمس؟",
+    options: ["الزهرة", "عطارد", "الأرض", "المريخ"],
+    correct: 1
+  },
+  {
+    q: "ما اسم أكبر كوكب في المجموعة الشمسية؟",
+    options: ["زحل", "المشتري", "أورانوس", "نبتون"],
+    correct: 1
+  },
+  {
+    q: "كم عدد الكواكب في مجموعتنا الشمسية؟",
+    options: ["7", "8", "9", "10"],
+    correct: 1
+  },
+  {
+    q: "ما اسم المجرة التي تنتمي إليها الأرض؟",
+    options: ["المرأة المسلسلة", "درب التبانة", "دوامة العملاقة", "المثلث"],
+    correct: 1
+  },
+  {
+    q: "أي كوكب يُعرف بـ الكوكب الأحمر؟",
+    options: ["زحل", "عطارد", "المريخ", "أورانوس"],
+    correct: 2
+  }
+];
+
+let currentAnswers = new Array(questions.length).fill(null);
+let studentName = "";
+
+function startQuiz() {
+  const nameInput = document.getElementById('studentName');
+  const name = nameInput.value.trim();
+  if (!name) {
+    document.getElementById('nameError').classList.remove('hidden');
+    return;
+  }
+  studentName = name;
+  document.getElementById('nameScreen').classList.add('hidden');
+  renderQuiz();
+  document.getElementById('quizScreen').classList.remove('hidden');
+}
+
+function renderQuiz() {
+  const container = document.getElementById('quizScreen');
+  container.innerHTML = '';
+  questions.forEach((item, qIndex) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="q-num">السؤال ${qIndex + 1} من ${questions.length}</div>
+      <p class="q-text">${item.q}</p>
+      <div class="options" id="opts-${qIndex}">
+        ${item.options.map((opt, oIndex) => `
+          <label class="opt" id="opt-${qIndex}-${oIndex}" onclick="selectOption(${qIndex}, ${oIndex})">
+            <input type="radio" name="q${qIndex}" style="pointer-events:none;">
+            <span>${opt}</span>
+          </label>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+  const submitBtn = document.createElement('button');
+  submitBtn.textContent = 'إرسال الإجابات';
+  submitBtn.onclick = submitQuiz;
+  container.appendChild(submitBtn);
+  const err = document.createElement('div');
+  err.className = 'error-msg hidden';
+  err.id = 'submitError';
+  err.textContent = 'الرجاء الإجابة على جميع الأسئلة';
+  err.style.textAlign = 'center';
+  err.style.marginTop = '10px';
+  container.appendChild(err);
+}
+
+function selectOption(qIndex, oIndex) {
+  currentAnswers[qIndex] = oIndex;
+  questions[qIndex].options.forEach((_, i) => {
+    document.getElementById(`opt-${qIndex}-${i}`).classList.remove('selected');
+    document.getElementById(`opt-${qIndex}-${i}`).querySelector('input').checked = false;
+  });
+  document.getElementById(`opt-${qIndex}-${oIndex}`).classList.add('selected');
+  document.getElementById(`opt-${qIndex}-${oIndex}`).querySelector('input').checked = true;
+}
+
+async function submitQuiz() {
+  if (currentAnswers.some(a => a === null)) {
+    document.getElementById('submitError').classList.remove('hidden');
+    return;
+  }
+  let score = 0;
+  questions.forEach((item, i) => {
+    if (currentAnswers[i] === item.correct) score++;
+  });
+
+  const record = {
+    name: studentName,
+    score: score,
+    total: questions.length,
+    answers: currentAnswers,
+    timestamp: new Date().toISOString()
+  };
+
+  try {
+    await fetch(SHEET_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(record)
+    });
+  } catch (e) {
+    console.error('Sheet save error', e);
+  }
+
+  showScore(score);
+}
+
+function showScore(score) {
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('scoreScreen').classList.remove('hidden');
+  document.getElementById('scoreValue').textContent = score + ' / ' + questions.length;
+  document.getElementById('scoreSub').textContent = 'أحسنت يا ' + studentName;
+
+  const breakdown = document.getElementById('answerBreakdown');
+  breakdown.innerHTML = questions.map((item, i) => {
+    const correct = currentAnswers[i] === item.correct;
+    return `
+      <div class="answer-row">
+        <span>${item.q}</span>
+        <span class="tag ${correct ? 'ok' : 'no'}">${correct ? 'صحيح' : 'خطأ'}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function showResultsGate() {
+  document.getElementById('nameScreen').classList.add('hidden');
+  document.getElementById('resultsGate').classList.remove('hidden');
+}
+
+function backToName() {
+  document.getElementById('resultsGate').classList.add('hidden');
+  document.getElementById('resultsScreen').classList.add('hidden');
+  document.getElementById('nameScreen').classList.remove('hidden');
+}
+
+function checkPin() {
+  const pin = document.getElementById('pinInput').value.trim();
+  if (pin !== TEACHER_PIN) {
+    document.getElementById('pinError').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('pinError').classList.add('hidden');
+  document.getElementById('resultsGate').classList.add('hidden');
+  loadResults();
+}
+
+async function loadResults() {
+  document.getElementById('resultsScreen').classList.remove('hidden');
+  const wrap = document.getElementById('resultsTableWrap');
+  wrap.innerHTML = '<p style="color:#9aa5c0;">جاري تحميل النتائج...</p>';
+  try {
+    const res = await fetch(SHEET_ENDPOINT);
+    const records = await res.json();
+    if (!records || records.length === 0) {
+      wrap.innerHTML = '<p style="color:#9aa5c0;">لا توجد نتائج بعد.</p>';
+      return;
+    }
+    records.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    wrap.innerHTML = `
+      <table>
+        <thead><tr><th>الاسم</th><th>الدرجة</th><th>الوقت</th></tr></thead>
+        <tbody>
+          ${records.map(r => `
+            <tr>
+              <td>${r.name}</td>
+              <td class="score">${r.score} / ${r.total}</td>
+              <td>${new Date(r.timestamp).toLocaleString('ar-EG')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  } catch (e) {
+    wrap.innerHTML = '<p class="error-msg">حدث خطأ أثناء تحميل النتائج.</p>';
+  }
+}
+</script>
+</body>
+</html>
